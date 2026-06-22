@@ -1,0 +1,57 @@
+<?php
+// 1. CONFIG & DB CONNECTION
+$conn = mysqli_connect("localhost", "root", "", "smm_panel");
+session_start();
+
+// Simulated User Session (Real mein login system use karein)
+$user_id = 1; 
+
+// Simple Balance Update Simulation
+if(isset($_POST['pay_confirm'])) {
+    // Yahan payment verify hone ka logic aayega
+    // Abhi ke liye manually balance add kar rahe hain
+    mysqli_query($conn, "UPDATE users SET balance = balance + 99 WHERE id = $user_id");
+}
+
+$user = mysqli_fetch_assoc(mysqli_query($conn, "SELECT balance FROM users WHERE id = $user_id"));
+?>
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>SMM Boost Panel</title>
+    <style>
+        body { font-family: sans-serif; background: #f0f2f5; margin: 0; padding: 20px; }
+        .card { background: white; padding: 20px; border-radius: 15px; max-width: 500px; margin: auto; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+        .balance-box { background: #007bff; color: white; padding: 15px; border-radius: 10px; margin-bottom: 20px; text-align: center; }
+        .qr-section { text-align: center; border: 2px dashed #ccc; padding: 20px; margin-top: 20px; }
+        button { background: #28a745; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <div class="balance-box">
+        <h3>Current Wallet: ₹<?php echo $user['balance']; ?></h3>
+    </div>
+
+    <?php if($user['balance'] >= 99) { ?>
+        <h2>🚀 Select Service</h2>
+        <select style="width:100%; padding:10px;">
+            <option>Instagram Followers</option>
+            <option>YouTube Views</option>
+            <option>Facebook Likes</option>
+        </select>
+        <button style="margin-top:10px; width:100%;">Place Order</button>
+    <?php } else { ?>
+        <div class="qr-section">
+            <h3>Add Funds to Unlock</h3>
+            <img src="https://chart.googleapis.com/chart?chs=200x200&cht=qr&chl=upi://pay?pa=7027080269@ptyes&pn=ArunServices&am=99" alt="QR Code">
+            <p>Scan 99 UPI & Click below</p>
+            <form method="POST"><button name="pay_confirm">Payment Done (Verify)</button></form>
+        </div>
+    <?php } ?>
+</div>
+
+</body>
+</html>
